@@ -66,11 +66,29 @@
         <summary>Comment modifier mon site ?</summary>
         <div class="guide">
           <p>
-            Pour commencer, installe
-            <a href="https://git-scm.com/downloads">Git</a>,
-            <a href="https://nodejs.org/fr/download">Node.js LTS</a> et
-            <a href="https://code.claude.com/docs/fr/quickstart">Claude Code</a
-            >.
+            Avant de commencer, ouvre un terminal et vérifie ce qui est déjà
+            installé.
+          </p>
+          <ul>
+            <li>
+              <code>git --version</code> doit afficher un numéro de version. Si
+              la commande est inconnue, installe
+              <a href="https://git-scm.com/downloads">Git</a>.
+            </li>
+            <li>
+              <code
+                >node -p "process.release.lts ? process.version : 'Non
+                LTS'"</code
+              >
+              doit afficher une version LTS (v22.12.0 ou plus récente). Si la
+              commande est inconnue, affiche « Non LTS » ou indique une version
+              trop ancienne, installe
+              <a href="https://nodejs.org/fr/download">Node.js LTS</a>.
+            </li>
+          </ul>
+          <p>
+            Après une installation, rouvre le terminal et refais la
+            vérification.
           </p>
           <h2>1. Récupère le site</h2>
           <p>
@@ -85,7 +103,7 @@ npm ci
 claude</code></pre>
           <button type="button" class="copy">Copier les commandes</button>
           <h2>2. Essaie une première modification</h2>
-          <p>Connecte-toi à Claude si nécessaire. Essaie cette demande.</p>
+          <p>Essaie cette demande dans Claude.</p>
           <blockquote>
             « Lis le README, change la couleur des bulles en rose et lance
             <code>npm run dev</code>. Donne-moi le lien pour voir le résultat

@@ -94,6 +94,11 @@ for (const width of [320, 1280]) {
       )
       await summary.press('Enter')
       await expect(guide).toBeVisible()
+      await expect(guide.locator('li code')).toHaveText([
+        'git --version',
+        'node -p "process.release.lts ? process.version : \'Non LTS\'"',
+      ])
+      await expect(guide.locator('a[href*="claude.com"]')).toHaveCount(0)
       await expect(guide.locator('pre code')).toHaveText(
         'git clone https://github.com/Flooweur/UpsiloriSite.git\ncd UpsiloriSite\nnpm ci\nclaude',
       )

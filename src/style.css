@@ -297,3 +297,15 @@ summary:hover,
     text-wrap: pretty;
   }
 }
+.guide ul {
+  padding-left: 1.25em;
+}
+.guide li + li {
+  margin-top: 0.75em;
+}
+.guide li code {
+  display: block;
+  color: #074d83;
+  font-weight: 700;
+  margin-bottom: 0.2em;
+}
