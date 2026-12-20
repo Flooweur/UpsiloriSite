@@ -219,14 +219,27 @@ function cream(root, a) {
 
 function bunny(root) {
   const head = group(root, 0, 0.62, 0.04)
+  const eyes = group(head, 0, 0.088, 0)
+  const happyEyes = group(head, 0, 0.088, 0)
+  const ears = []
   puff(head, milk, 0, 0, 0, 0.73, 0.62, 0.59)
   for (const s of [-1, 1]) {
     const ear = group(head, s * 0.31, 0.47, 0)
-    ear.rotation.z = -s * 0.2
+    ears.push(ear)
     puff(ear, milk, 0, 0.35, 0, 0.196, 0.53, 0.166)
     puff(ear, '#ff9bb0', 0, 0.38, 0.085, 0.118, 0.41, 0.091)
-    puff(head, cocoa, s * 0.26, 0.088, 0.554, 0.061, 0.084, 0.044)
-    puff(head, 'white', s * 0.25, 0.117, 0.591, 0.016)
+    puff(eyes, cocoa, s * 0.26, 0, 0.554, 0.061, 0.084, 0.044)
+    puff(eyes, 'white', s * 0.25, 0.029, 0.591, 0.016)
+    line(
+      happyEyes,
+      [
+        [s * 0.18, 0, 0.574],
+        [s * 0.26, 0.066, 0.551],
+        [s * 0.34, 0, 0.526],
+      ],
+      0.021,
+      cocoa,
+    )
     puff(
       head,
       '#ff8fa8',
@@ -256,7 +269,7 @@ function bunny(root) {
     puff(bow, '#fb487b', s * 0.14, 0, 0, 0.15, 0.13, 0.087).rotation.z =
       s * 0.23
   puff(bow, '#ff779d', 0, 0, 0.055, 0.091)
-  return head
+  return { head, eyes, happyEyes, ears }
 }
 
 function candle(root, x, z, color, height) {
@@ -326,7 +339,8 @@ export function mountCake(canvas, reduced) {
   layers(root)
   for (let i = 0; i < 16; i++) (i % 2 ? berry : cream)(root, (tau * i) / 16)
   batchDetails(root)
-  const head = bunny(root)
+  const { head, eyes, happyEyes, ears } = bunny(root)
+  let wishStart = -Infinity
   const flames = site.birthday
     ? [
         candle(root, -0.94, 0.39, '#9979ff', 1.15),
@@ -336,10 +350,21 @@ export function mountCake(canvas, reduced) {
   let angle = 0,
     grab = null,
     last = 0
-  function render(t = 0) {
+  function render(t = performance.now()) {
     const time = reduced.matches ? 0 : t * 0.001
     root.rotation.y = angle + 0.072 * Math.sin(time * 0.83)
     head.rotation.z = 0.055 * Math.sin(time * 1.5)
+    // Two small hops with a delayed ear flick when the candles go out.
+    const elapsed = (t - wishStart) / 1000
+    const u = reduced.matches ? 1 : Math.min(1, elapsed / 0.94)
+    const phase = (u * 2) % 1
+    head.position.y = 0.62 + 4 * phase * (1 - phase) * (u < 0.5 ? 0.24 : 0.12)
+    ears.forEach((ear, i) => {
+      ear.rotation.z =
+        (i === 0 ? 1 : -1) * (0.2 + 0.17 * Math.sin(u * tau * 2) * (1 - u))
+    })
+    eyes.scale.y =
+      1 - 0.94 * Math.max(0, 1 - Math.abs((time % 4.1) - 3.85) / 0.115)
     flames.forEach((f, i) => {
       f.rotation.z = 0.092 * Math.sin(time * 6 + i)
       f.scale.y = 0.98 + 0.07 * Math.sin(time * 9 + i)
@@ -394,6 +419,9 @@ export function mountCake(canvas, reduced) {
   }
   updateMotion()
   return (lit) => {
+    if (!lit && site.birthday) wishStart = performance.now()
+    happyEyes.visible = site.birthday && !lit
+    eyes.visible = !happyEyes.visible
     flames.forEach((f) => (f.visible = lit))
     render(performance.now())
   }

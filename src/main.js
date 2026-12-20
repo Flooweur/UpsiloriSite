@@ -42,11 +42,16 @@ for (const [x, y, size] of bubbles) {
 }
 let lit = site.birthday
 let revealTimer
-let candles = () => {}
+const preview = $('#fallback')
+function showPreview(active) {
+  preview.src = active ? '/cake.webp' : '/wish.webp'
+}
+let candles = showPreview
+candles(lit)
+preview.hidden = false
 function fallback() {
   $('canvas').hidden = $('.tip').hidden = true
-  candles = (active) =>
-    ($('#fallback').src = active ? '/cake.webp' : '/wish.webp')
+  candles = showPreview
   candles(lit)
   $('#fallback').hidden = false
 }
@@ -55,6 +60,7 @@ import('./cake.js')
   .then(({ mountCake }) => {
     candles = mountCake($('canvas'), reduced)
     candles(lit)
+    preview.hidden = true
   })
   .catch(fallback)
 
@@ -127,7 +133,7 @@ async function readLetter() {
   $('#letter').hidden = false
   hasLetter = true
   // Short notes appear immediately. Long letters stay readable in the dialog.
-  if (body.length <= 135) {
+  if (body.length <= 135 && lines.length <= 4 && signature.length <= 50) {
     $('#intro').textContent = body
     $('#signature').textContent = signature
   }
@@ -140,7 +146,15 @@ $('#letter').onclick = () => {
 }
 $('#close').onclick = () => letter.close()
 letter.onclick = (e) => {
-  if (e.target === letter && !letter.matches(':hover')) letter.close()
+  const bounds = letter.getBoundingClientRect()
+  if (
+    e.target === letter &&
+    (e.clientX < bounds.left ||
+      e.clientX > bounds.right ||
+      e.clientY < bounds.top ||
+      e.clientY > bounds.bottom)
+  )
+    letter.close()
 }
 $('#wish').onclick = () => {
   clearTimeout(revealTimer)

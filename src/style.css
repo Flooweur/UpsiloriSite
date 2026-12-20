@@ -212,6 +212,12 @@ canvas,
   touch-action: pan-y;
   cursor: grab;
 }
+#fallback {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+  pointer-events: none;
+}
 canvas:active {
   cursor: grabbing;
 }
@@ -332,6 +338,7 @@ dialog {
   }
 }
 dialog b {
+  overflow-wrap: anywhere;
   color: #e74479;
   font-size: 21px;
 }
@@ -390,17 +397,12 @@ h2 {
     width: min(95vw, 46svh, 490px);
     margin: 12px 0 0;
   }
-  .art > svg {
-    scale: 0.68;
-  }
   .actions {
     margin-top: 42px;
     gap: 12px;
   }
   .primary {
     white-space: nowrap;
-  }
-  .primary {
     font-size: 18px;
     padding: 0 19px;
     height: 55px;

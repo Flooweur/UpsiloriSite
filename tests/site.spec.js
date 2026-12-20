@@ -100,3 +100,22 @@ test('mobile fallback without WebGL', async ({ page }) => {
       .toBeGreaterThan(0)
   }
 })
+
+test('long letters stay in the dialog and candle relighting cancels the reveal', async ({
+  page,
+}) => {
+  test.skip(!site.birthday)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 360, height: 800 })
+  const long = 'Un long message pour ton anniversaire. '.repeat(20)
+  await visit(page, long + '\nSignature')
+  await expect(page.locator('#letter')).toBeVisible()
+  await expect(page.locator('#intro')).toHaveText(site.invitation)
+  await page.locator('#wish').click()
+  await expect(page.locator('.confetti')).toHaveCount(1)
+  await page.locator('#wish').click()
+  await page.waitForTimeout(1250)
+  await expect(page.locator('dialog')).toBeHidden()
+  await page.locator('#letter').click()
+  await expect(page.locator('article')).toHaveText(long)
+})
