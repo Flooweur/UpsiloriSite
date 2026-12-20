@@ -34,7 +34,7 @@ npm run build
 npm test
 ```
 
-Chaque envoi sur `main` lance les tests puis publie automatiquement les fichiers de `dist/` si les tests réussissent. Les autres branches et les demandes de fusion sont testées sans publication. Consulte [Actions](https://github.com/Flooweur/UpsiloriSite/actions) pour suivre le déploiement. Pour revenir en arrière, annule le commit avec `git revert`, puis pousse le nouveau commit.
+Chaque envoi sur `main` lance les tests puis publie automatiquement les fichiers de `dist/` si les tests réussissent. Les autres branches et les demandes de fusion sont testées sans publication. Après le transfert, le workflow compare les pages HTTPS de chaque domaine et les ressources principales avec la version compilée. Il vérifie également la disponibilité du message sans l’afficher. Consulte [Actions](https://github.com/Flooweur/UpsiloriSite/actions) pour suivre le déploiement. Pour revenir en arrière, annule le commit avec `git revert`, puis pousse le nouveau commit.
 
 ## Hébergement
 

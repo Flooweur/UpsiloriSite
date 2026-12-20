@@ -11,17 +11,21 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
+      - name: Keep the birthday message outside the repository
+        run: test ! -e message.txt && test ! -e public/message.txt
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm test
       - run: test ! -e dist/message.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: website
           path: dist/
@@ -34,7 +38,7 @@ jobs:
     environment: production
     concurrency: upsilori-production
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: website
           path: dist
@@ -57,3 +61,14 @@ jobs:
           export RSYNC_RSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"
           rsync -rtp --chmod=D755,F644 --exclude=/index.html dist/ "deploy@$HOST:./"
           rsync -tp --chmod=F644 dist/index.html "deploy@$HOST:./"
+      - name: Verify the deployed website over HTTPS
+        run: |
+          set -euo pipefail
+          for host in upsilori.com www.upsilori.com; do
+            curl -fsS --max-time 20 --retry 3 "https://$host/" | cmp dist/index.html -
+            curl -fsS --max-time 20 --retry 3 -o /dev/null "https://$host/message.txt"
+          done
+          shopt -s nullglob
+          for file in dist/assets/*.js dist/assets/*.css dist/*.jpg dist/*.webp; do
+            curl -fsS --max-time 30 --retry 3 "https://upsilori.com/${file#dist/}" | cmp "$file" -
+          done
