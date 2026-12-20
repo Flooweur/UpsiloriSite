@@ -1,19 +1,21 @@
 # Upsilori
 
-Un gâteau en 3D, deux bougies et un petit coin du Web à personnaliser.
+Une carte d’anniversaire en français. Le message s’affiche directement au centre de la page. Les bulles en Three.js restent immobiles si la réduction des animations est activée. La carte fonctionne aussi sans WebGL.
 
 ## Modifier le site
 
-Ouvre ce dossier dans Claude Code. Les textes et la couleur du gâteau sont dans [site.js](site.js). Passe `birthday` à `false` pour garder le décor et le lapin sans la surprise d’anniversaire. Le texte d’accueil sera alors celui de `intro`.
+Ouvre ce dossier dans Claude Code. Le nom, le titre et l’option `bubbles` sont dans [site.js](site.js).
 
-- [src/cake.js](src/cake.js) dessine le gâteau en Three.js.
-- [src/main.js](src/main.js) gère les interactions, le son et la lettre.
-- [src/style.css](src/style.css) et [index.html](index.html) définissent la mise en page.
-- [public](public/) contient le paysage, l’icône et les deux images de secours pour les appareils sans WebGL.
+- [src/main.js](src/main.js) affiche le texte.
+- [src/bubbles.js](src/bubbles.js) dessine les bulles en Three.js.
+- [src/style.css](src/style.css) et [index.html](index.html) définissent la présentation.
+- [public/aero-blue.jpg](public/aero-blue.jpg) vient du pack [Frutiger Aero Wallpapers](https://knightanni.itch.io/frutiger-aero-wallpapers) de KnightAnNi, sous [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Les polices Nunito et Great Vibes sont hébergées localement.
 
-Exemple de demande pour Claude Code
+## Le message
 
-> Remplace le message d’accueil dans site.js et change le glaçage en vert menthe. Montre-moi le résultat sur mobile et sur ordinateur avant de publier.
+Crée un fichier UTF-8 `message.txt` à la racine du projet. Pour ajouter une signature, place-la seule sur la dernière ligne. Si le fichier est vide, seul le titre apparaît. Enregistre le fichier puis actualise la page de développement pour voir les changements.
+
+Le fichier reste hors du dépôt. Le serveur fournit `/message.txt` séparément, en texte brut. **Tout visiteur peut le lire.** Ne mets pas le message dans `public/` ni dans le code. L’administrateur du serveur peut le modifier ou le retirer sans redéployer le site.
 
 ## Tester et publier
 
@@ -32,18 +34,8 @@ npm run build
 npm test
 ```
 
-Après une modification du modèle 3D, lance `node capture.mjs` après la compilation pour régénérer les images de secours. Vérifie les aperçus dans `test-results/` et relance la compilation.
-
-Chaque envoi sur `main` lance les tests puis publie automatiquement les fichiers de `dist/` si les tests réussissent. Les autres branches et les demandes de fusion sont testées sans publication. Consulte [Actions](../../actions) pour suivre le déploiement. Pour revenir en arrière, annule le commit avec `git revert`, puis pousse le nouveau commit.
-
-## Le petit mot
-
-Le serveur fournit `/message.txt` en texte brut. Le fichier est **public sur le site** et reste hors du dépôt. Sa dernière ligne sert de signature si le texte a plusieurs lignes. Les messages courts apparaissent directement sur la page. L’enveloppe ouvre la lettre complète et le bouton de vœu la révèle après avoir soufflé les bougies.
-
-Ne mets jamais le message dans `public/` ni dans le code. En local, crée un fichier `message.txt` à la racine pour le tester avec Vite. Le déploiement du site ne remplace jamais le message. Pour le retirer complètement, l’administrateur doit aussi vider le fichier sur le serveur.
+Chaque envoi sur `main` lance les tests puis publie automatiquement les fichiers de `dist/` si les tests réussissent. Les autres branches et les demandes de fusion sont testées sans publication. Consulte [Actions](https://github.com/Flooweur/UpsiloriSite/actions) pour suivre le déploiement. Pour revenir en arrière, annule le commit avec `git revert`, puis pousse le nouveau commit.
 
 ## Hébergement
 
 Caddy sert les fichiers statiques en lecture seule. La configuration active fait partie du déploiement de WikiWar. L’environnement GitHub `production` est limité à la branche `main`. Il contient `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS` et `DEPLOY_KEY`. La clé dédiée autorise uniquement les transferts rsync vers le dossier du site. La variable de dépôt `DEPLOY_ENABLED` doit valoir `true`. Aucun accès au serveur n’est nécessaire pour modifier le code.
-
-Les polices sont hébergées localement. Le paysage est une création générée pour ce site. Les effets sonores sont synthétisés dans le navigateur.

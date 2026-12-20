@@ -26,96 +26,52 @@ async function visit(page, note = '') {
   await expect(page.locator('strong')).toContainText(site.name)
 }
 
-test('desktop and mobile layouts', async ({ page }) => {
-  await visit(page)
-  for (const [width, height] of [
-    [1440, 900],
-    [1024, 768],
-    [780, 1024],
-    [390, 844],
-    [320, 640],
-  ]) {
+for (const [width, height] of [
+  [1280, 800],
+  [390, 844],
+  [320, 640],
+]) {
+  test('centered note at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    const title = await page.locator('strong').boundingBox()
-    expect(title.x).toBeGreaterThan(0)
-    expect(title.x + title.width).toBeLessThan(width)
-    await expect(page.locator('#letter')).toBeHidden()
-  }
-})
-test('real WebGL cake, keyboard rotation and sound control', async ({
-  page,
-}) => {
-  const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await visit(page)
-  const cake = page.locator('canvas')
-  await expect.poll(() => cake.evaluate((c) => c.width)).toBeGreaterThan(300)
-  await expect(cake).toBeVisible()
-  const before = await cake.screenshot()
-  await cake.press('ArrowRight')
-  expect(before.equals(await cake.screenshot())).toBe(false)
-  if (site.birthday) {
-    await page.locator('#sound').click()
-    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'true')
-    await page.locator('#sound').click()
-    const lit = await cake.screenshot()
-    await page.locator('#wish').click()
-    expect(lit.equals(await cake.screenshot())).toBe(false)
-    await page.locator('#wish').click()
-    await expect(page.locator('#wish')).toContainText('Faire un vœu')
-  }
-  expect(errors).toEqual([])
-})
-test('note stays plain text, wish opens it and Escape closes it', async ({
-  page,
-}) => {
-  test.skip(!site.birthday)
-  await visit(page, 'Coucou <em>toi</em> !\n\nUne amie')
-  await expect(page.locator('#intro')).toHaveText('Coucou <em>toi</em> !')
-  await expect(page.locator('#signature')).toHaveText('Une amie')
-  await page.locator('#wish').click()
-  await expect(page.locator('dialog')).toBeVisible()
-  await expect(page.locator('dialog em')).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await expect(page.locator('dialog')).toBeHidden()
-  await page.locator('#letter').click()
-  await page.locator('#close').click()
-})
-test('mobile fallback without WebGL', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = () => null
+    await visit(
+      page,
+      'Un petit mot pour toi.\n\nQue cette année soit pleine de surprises !\nSignature',
+    )
+    await expect(page.locator('#message')).toBeVisible()
+    await expect(page.locator('#signature')).toHaveText('Signature')
+    const box = await page.locator('article').boundingBox()
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1)
+    expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(1)
+    await expect(page.locator('button,header,dialog,img')).toHaveCount(0)
+    if (site.bubbles)
+      await expect
+        .poll(() => page.locator('canvas').evaluate((c) => c.width))
+        .toBe(width)
+    if (process.env.PREVIEW)
+      await page.screenshot({ path: 'test-results/note-' + width + '.png' })
   })
+}
+test('empty message leaves just the greeting', async ({ page }) => {
   await visit(page)
-  const img = page.locator('#fallback')
-  await expect(img).toBeVisible()
-  await expect
-    .poll(() => img.evaluate((i) => i.naturalWidth))
-    .toBeGreaterThan(0)
-  if (site.birthday) {
-    await page.locator('#wish').click()
-    await expect(img).toHaveAttribute('src', '/wish.webp')
-    await expect
-      .poll(() => img.evaluate((i) => i.naturalWidth))
-      .toBeGreaterThan(0)
-  }
+  await expect(page.locator('.note')).toBeHidden()
+  await expect(page.locator('h1')).toContainText(site.greeting)
+  if (process.env.PREVIEW)
+    await page.screenshot({ path: 'test-results/greeting.png' })
 })
-
-test('long letters stay in the dialog and candle relighting cancels the reveal', async ({
+test('long text without WebGL scrolls and never runs markup', async ({
   page,
 }) => {
-  test.skip(!site.birthday)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.setViewportSize({ width: 360, height: 800 })
-  const long = 'Un long message pour ton anniversaire. '.repeat(20)
-  await visit(page, long + '\nSignature')
-  await expect(page.locator('#letter')).toBeVisible()
-  await expect(page.locator('#intro')).toHaveText(site.invitation)
-  await page.locator('#wish').click()
-  await expect(page.locator('.confetti')).toHaveCount(1)
-  await page.locator('#wish').click()
-  await page.waitForTimeout(1250)
-  await expect(page.locator('dialog')).toBeHidden()
-  await page.locator('#letter').click()
-  await expect(page.locator('article')).toHaveText(long)
+  await page.setViewportSize({ width: 360, height: 720 })
+  await page.addInitScript(() => {
+    window.WebGL2RenderingContext = undefined
+  })
+  const text = '<em>Bonjour</em> ' + 'Une belle journée à toi. '.repeat(60)
+  await visit(page, text + '\nSignature')
+  await expect(page.locator('#message')).toHaveText(text)
+  await expect(page.locator('em')).toHaveCount(0)
+  await page.locator('#signature').scrollIntoViewIfNeeded()
+  await expect(page.locator('#signature')).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  )
 })
