@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#049fea" />
+    <link rel="icon" href="/bunny.svg" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Upsilori</title>
+  </head>
+  <body>
+    <div class="page">
+      <div class="decor" aria-hidden="true"></div>
+      <header>
+        <a class="brand" href="./"
+          ><img src="/bunny.svg" alt="" width="43" height="43" /><span></span
+        ></a>
+        <nav>
+          <button
+            id="sound"
+            aria-label="Son"
+            aria-pressed="false"
+            title="Activer le son"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-4v14l-5-4H3Z" />
+              <path class="muted" d="m16 10 5 5m0-5-5 5" />
+              <path class="playing" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="words">
+            <h1><span id="greeting"></span><strong></strong></h1>
+            <p id="intro"></p>
+            <b id="signature"></b>
+          </div>
+          <div class="art">
+            <div class="shadow"></div>
+            <canvas
+              tabindex="0"
+              aria-label="Gâteau au lapin. Faites-le tourner avec les flèches gauche et droite."
+            ></canvas>
+            <img
+              id="fallback"
+              hidden
+              alt="Un lapin sur un gâteau aux fraises"
+            />
+            <div class="tip">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 13c-5-6 14-9 17-3 2 4-5 6-12 5m3-3-3 3 3 3" /></svg
+              >Glisse pour faire tourner
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="wish">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4Z"
+                  fill="currentColor"
+                />
+                <path d="M19 2v6m-3-3h6" /></svg
+              ><span>Faire un vœu</span>
+            </button>
+            <button
+              hidden
+              id="letter"
+              aria-label="Lire ton petit mot"
+              title="Lire ton petit mot"
+            >
+              <svg viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="3" />
+                <path d="m3 7 9 6 9-6" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog aria-labelledby="title">
+      <button id="close" aria-label="Fermer">×</button>
+      <img src="/bunny.svg" alt="" width="62" />
+      <h2 id="title">Pour toi</h2>
+      <article></article>
+      <b></b>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
