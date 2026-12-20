@@ -42,7 +42,7 @@ for (const [width, height] of [
     const box = await page.locator('article').boundingBox()
     expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1)
     expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(1)
-    await expect(page.locator('button,header,dialog,img')).toHaveCount(0)
+    await expect(page.locator('main button,header,dialog,img')).toHaveCount(0)
     if (site.bubbles)
       await expect
         .poll(() => page.locator('canvas').evaluate((c) => c.width))
@@ -75,3 +75,33 @@ test('long text without WebGL scrolls and never runs markup', async ({
     360,
   )
 })
+
+for (const width of [320, 1280]) {
+  test(
+    'guide opens by keyboard below the signature at ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await visit(
+        page,
+        'Un message tout en français. '.repeat(16) + '\nSignature',
+      )
+      const summary = page.locator('summary')
+      const guide = page.locator('.guide')
+      await expect(guide).toBeHidden()
+      const signature = await page.locator('#signature').boundingBox()
+      expect((await summary.boundingBox()).y).toBeGreaterThan(
+        signature.y + signature.height,
+      )
+      await summary.press('Enter')
+      await expect(guide).toBeVisible()
+      await expect(guide.locator('pre code')).toHaveText(
+        'git clone https://github.com/Flooweur/UpsiloriSite.git\ncd UpsiloriSite\nnpm ci\nclaude',
+      )
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width)
+      await summary.press('Enter')
+      await expect(guide).toBeHidden()
+    },
+  )
+}

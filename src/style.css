@@ -58,7 +58,7 @@ main {
   min-height: 100svh;
   place-items: center;
   text-align: center;
-  padding: clamp(28px, 6vh, 90px) 6vw;
+  padding: 76px 6vw;
 }
 article {
   position: relative;
@@ -163,5 +163,141 @@ strong {
   }
   h1 span {
     font-size: 6.5vw;
+  }
+}
+
+/* Laisser de la place au texte des lettres longues. */
+.long-note {
+  width: min(100%, 50rem);
+  padding-block: clamp(24px, 4vh, 46px);
+  background: linear-gradient(145deg, #197ecfac, #005495ae 65%, #0a86b5ad);
+}
+.long-note h1 span {
+  font-size: clamp(1.35rem, 3vw, 2.25rem);
+}
+.long-note strong {
+  font-size: clamp(4rem, 10vw, 6.8rem);
+}
+.long-note .ornament {
+  margin: 14px auto 10px;
+}
+.long-note #message {
+  font-size: clamp(1.04rem, 1.5vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+.long-note #signature {
+  margin-top: 0.35em;
+  font-size: 2.4rem;
+}
+footer {
+  position: relative;
+  z-index: 1;
+  margin-top: -62px;
+  padding: 0 5vw 20px;
+}
+details {
+  max-width: 42rem;
+  margin: auto;
+  scroll-margin-top: 16px;
+}
+summary,
+.copy {
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  border: 1px solid #fff9;
+  border-radius: 28px;
+  font:
+    750 0.93rem/1.35 'Nunito Variable',
+    sans-serif;
+  color: #073f70;
+  padding: 10px 18px;
+  background: linear-gradient(#fff, #e2f9ff 52%, #c2edff 53%, #edffff);
+  box-shadow: 0 2px 9px #00528955;
+  cursor: pointer;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+details[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.guide {
+  margin: 16px auto;
+  padding: clamp(20px, 4vw, 36px);
+  background: #f6fcfffa;
+  color: #123b58;
+  border: 1px solid white;
+  border-radius: 26px;
+  line-height: 1.55;
+  box-shadow: 0 8px 36px #03457944;
+}
+.guide h2 {
+  margin: 0 0 10px;
+  font-size: 1.45rem;
+}
+.guide h3 {
+  margin: 1.2em 0 0.35em;
+  font-size: 1.1rem;
+}
+.guide a {
+  color: #005d9e;
+  font-weight: 750;
+}
+.guide code {
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.guide pre {
+  white-space: pre-wrap;
+  background: #073858;
+  color: #fff;
+  padding: 14px;
+  border-radius: 14px;
+  line-height: 1.75;
+}
+.guide blockquote {
+  margin: 12px 0;
+  padding-left: 16px;
+  border-left: 3px solid #57badd;
+}
+.copy {
+  display: block;
+  margin-left: 0;
+  background: #00649e;
+  color: white;
+}
+summary:hover,
+.copy:hover {
+  filter: brightness(1.07);
+}
+:focus-visible {
+  outline: 3px solid #073858;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  main:has(.long-note) {
+    padding-top: 26px;
+  }
+  .long-note strong {
+    font-size: 19vw;
+  }
+  .long-note #message {
+    text-wrap: pretty;
   }
 }

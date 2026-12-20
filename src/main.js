@@ -19,8 +19,14 @@ async function showMessage() {
 
   const lines = text.split(/\r?\n/)
   const signature = lines.length > 1 ? lines.pop() : ''
-  document.querySelector('#message').textContent = lines.join('\n').trim()
+  document.querySelector('#message').textContent = lines
+    .join('\n')
+    .trim()
+    .replace(/ (?=[!?:;])/g, '\u00a0')
   document.querySelector('#signature').textContent = signature
+  document
+    .querySelector('article')
+    .classList.toggle('long-note', text.length > 200)
   document.querySelector('.note').hidden = false
 }
 
@@ -35,3 +41,22 @@ if (site.bubbles && window.WebGL2RenderingContext) {
       // Le décor et le texte ne dépendent pas de WebGL.
     })
 }
+
+const guide = document.querySelector('details')
+const copy = guide.querySelector('.copy')
+guide.addEventListener('toggle', () => {
+  if (guide.open) guide.scrollIntoView({ block: 'start' })
+})
+copy.addEventListener('click', async () => {
+  const commands = guide.querySelector('pre code')
+  try {
+    await navigator.clipboard.writeText(commands.textContent)
+    copy.textContent = 'Commandes copiées !'
+  } catch {
+    window.getSelection().selectAllChildren(commands)
+    copy.textContent = 'Utilise Ctrl+C ou ⌘C'
+  }
+  setTimeout(() => {
+    copy.textContent = 'Copier les commandes'
+  }, 3000)
+})

@@ -61,6 +61,55 @@
         </div>
       </article>
     </main>
+    <footer>
+      <details>
+        <summary>Comment modifier mon site ?</summary>
+        <div class="guide">
+          <h2>À toi de jouer, Upsilori !</h2>
+          <p>
+            Pour commencer, installe
+            <a href="https://git-scm.com/downloads">Git</a>,
+            <a href="https://nodejs.org/fr/download">Node.js LTS</a> et
+            <a href="https://code.claude.com/docs/fr/quickstart">Claude Code</a
+            >.
+          </p>
+          <h3>1. Récupère le site</h3>
+          <p>
+            Ouvre un terminal dans le dossier où tu veux garder le projet.
+            Exécute ces commandes dans l’ordre pour cloner le
+            <a href="https://github.com/Flooweur/UpsiloriSite">dépôt GitHub</a>
+            et lancer Claude.
+          </p>
+          <pre><code>git clone https://github.com/Flooweur/UpsiloriSite.git
+cd UpsiloriSite
+npm ci
+claude</code></pre>
+          <button type="button" class="copy">Copier les commandes</button>
+          <h3>2. Essaie une première modification</h3>
+          <p>Connecte-toi à Claude si nécessaire. Essaie cette demande.</p>
+          <blockquote>
+            « Lis le README, change la couleur des bulles en rose et lance
+            <code>npm run dev</code>. Donne-moi le lien pour voir le résultat
+            sans le publier. »
+          </blockquote>
+          <p>
+            Le mot d’anniversaire reste sur le serveur. Pour simuler un message
+            sur ton ordinateur, crée <code>message.txt</code> à la racine du
+            projet.
+          </p>
+          <h3>3. Publie quand tu es prête</h3>
+          <p>
+            Avec un accès en écriture au dépôt, demande à Claude de te montrer
+            les changements, puis de les enregistrer dans un commit et de les
+            envoyer sur <code>main</code>.
+            <a href="https://github.com/Flooweur/UpsiloriSite/actions"
+              >GitHub Actions</a
+            >
+            publiera ton site si les tests passent.
+          </p>
+        </div>
+      </details>
+    </footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
